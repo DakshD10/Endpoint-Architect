@@ -20,12 +20,6 @@ import * as React from "react";
 import { useState } from "react";
 import { Streamdown } from "streamdown";
 
-/**
- * CSS variants for the message container
- * @typedef {Object} MessageVariants
- * @property {string} default - Default styling
- * @property {string} solid - Solid styling with shadow effects
- */
 const messageVariants = cva("flex", {
   variants: {
     variant: {
@@ -47,13 +41,6 @@ const messageVariants = cva("flex", {
   },
 });
 
-/**
- * @typedef MessageContextValue
- * @property {"user" | "assistant"} role - The role of the message sender.
- * @property {VariantProps<typeof messageVariants>["variant"]} [variant] - Optional styling variant for the message container.
- * @property {TamboThreadMessage} message - The full Tambo thread message object.
- * @property {boolean} [isLoading] - Optional flag to indicate if the message is in a loading state.
- */
 interface MessageContextValue {
   role: "user" | "assistant";
   variant?: VariantProps<typeof messageVariants>["variant"];
@@ -61,19 +48,8 @@ interface MessageContextValue {
   isLoading?: boolean;
 }
 
-/**
- * React Context for sharing message data and settings among sub-components.
- * @internal
- */
 const MessageContext = React.createContext<MessageContextValue | null>(null);
 
-/**
- * Hook to access the message context.
- * Throws an error if used outside of a Message component.
- * @returns {MessageContextValue} The message context value.
- * @throws {Error} If used outside of Message.
- * @internal
- */
 const useMessageContext = () => {
   const context = React.useContext(MessageContext);
   if (!context) {
@@ -82,12 +58,6 @@ const useMessageContext = () => {
   return context;
 };
 
-/**
- * Get the tool call request from the message, or the component tool call request
- *
- * @param message - The message to get the tool call request from
- * @returns The tool call request
- */
 export function getToolCallRequest(
   message: TamboThreadMessage,
 ): TamboAI.ToolCallRequest | undefined {
@@ -96,10 +66,6 @@ export function getToolCallRequest(
 
 // --- Sub-Components ---
 
-/**
- * Props for the Message component.
- * Extends standard HTMLDivElement attributes.
- */
 export interface MessageProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "content"
@@ -116,18 +82,6 @@ export interface MessageProps extends Omit<
   children: React.ReactNode;
 }
 
-/**
- * The root container for a message component.
- * It establishes the context for its children and applies alignment styles based on the role.
- * @component Message
- * @example
- * ```tsx
- * <Message role="user" message={messageData} variant="solid">
- *   <Message.Bubble />
- *   <Message.RenderedComponentArea />
- * </Message>
- * ```
- */
 const Message = React.forwardRef<HTMLDivElement, MessageProps>(
   (
     { children, className, role, variant, isLoading, message, ...props },
@@ -160,17 +114,6 @@ const Message = React.forwardRef<HTMLDivElement, MessageProps>(
 );
 Message.displayName = "Message";
 
-/**
- * Loading indicator with bouncing dots animation
- *
- * A reusable component that displays three animated dots for loading states.
- * Used in message content and tool status areas.
- *
- * @component
- * @param {React.HTMLAttributes<HTMLDivElement>} props - Standard HTML div props
- * @param {string} [props.className] - Optional CSS classes to apply
- * @returns {JSX.Element} Animated loading indicator component
- */
 const LoadingIndicator: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   className,
   ...props
@@ -185,9 +128,6 @@ const LoadingIndicator: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 };
 LoadingIndicator.displayName = "LoadingIndicator";
 
-/**
- * Internal component to render message content based on its type
- */
 function MessageContentRenderer({
   contentToRender,
   safeContent,
@@ -213,9 +153,6 @@ function MessageContentRenderer({
   return safeContent;
 }
 
-/**
- * Props for the MessageImages component.
- */
 export type MessageImagesProps = React.HTMLAttributes<HTMLDivElement>;
 
 /**
@@ -259,10 +196,6 @@ const MessageImages = React.forwardRef<HTMLDivElement, MessageImagesProps>(
 );
 MessageImages.displayName = "MessageImages";
 
-/**
- * Props for the MessageContent component.
- * Extends standard HTMLDivElement attributes.
- */
 export interface MessageContentProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "content"
@@ -273,11 +206,6 @@ export interface MessageContentProps extends Omit<
   markdown?: boolean;
 }
 
-/**
- * Displays the message content with optional markdown formatting.
- * Only shows text content - tool calls are handled by ToolcallInfo component.
- * @component MessageContent
- */
 const MessageContent = React.forwardRef<HTMLDivElement, MessageContentProps>(
   (
     { className, children, content: contentProp, markdown = true, ...props },
@@ -324,7 +252,7 @@ const MessageContent = React.forwardRef<HTMLDivElement, MessageContentProps>(
           </div>
         ) : (
           <div
-            className={cn("break-words", !markdown && "whitespace-pre-wrap")}
+            className={cn("wrap-break-word", !markdown && "whitespace-pre-wrap")}
             data-slot="message-content-text"
           >
             <MessageContentRenderer
@@ -343,10 +271,6 @@ const MessageContent = React.forwardRef<HTMLDivElement, MessageContentProps>(
 );
 MessageContent.displayName = "MessageContent";
 
-/**
- * Props for the ToolcallInfo component.
- * Extends standard HTMLDivElement attributes.
- */
 export interface ToolcallInfoProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "content"
@@ -372,9 +296,6 @@ function getToolStatusMessage(
   return toolStatusMessage ?? toolCallMessage;
 }
 
-/**
- * Internal component to render tool call status icon
- */
 function ToolcallStatusIcon({
   hasToolError,
   isLoading,
@@ -393,11 +314,6 @@ function ToolcallStatusIcon({
   return <Check className="w-3 h-3 text-bold text-green-500" />;
 }
 
-/**
- * Displays tool call information in a collapsible dropdown.
- * Shows tool name, parameters, and associated tool response.
- * @component ToolcallInfo
- */
 const ToolcallInfo = React.forwardRef<HTMLDivElement, ToolcallInfoProps>(
   ({ className, markdown = true, ...props }, ref) => {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -506,11 +422,6 @@ const ToolcallInfo = React.forwardRef<HTMLDivElement, ToolcallInfoProps>(
 
 ToolcallInfo.displayName = "ToolcallInfo";
 
-/**
- * Displays a message's child messages in a collapsible dropdown.
- * Used for MCP sampling sub-threads.
- * @component SamplingSubThread
- */
 const SamplingSubThread = ({
   parentMessageId,
   titleText = "finished additional work",
@@ -582,20 +493,11 @@ const SamplingSubThread = ({
 };
 SamplingSubThread.displayName = "SamplingSubThread";
 
-/**
- * Props for the ReasoningInfo component.
- * Extends standard HTMLDivElement attributes.
- */
 export type ReasoningInfoProps = Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "content"
 >;
 
-/**
- * Displays reasoning information in a collapsible dropdown.
- * Shows the reasoning strings provided by the LLM when available.
- * @component ReasoningInfo
- */
 const ReasoningInfo = React.forwardRef<HTMLDivElement, ReasoningInfoProps>(
   ({ className, ...props }, ref) => {
     const { message, isLoading } = useMessageContext();
@@ -689,7 +591,7 @@ const ReasoningInfo = React.forwardRef<HTMLDivElement, ReasoningInfoProps>(
                 )}
                 {reasoningStep ? (
                   <div className="bg-muted/50 rounded-md p-3 text-xs overflow-x-auto overflow-y-auto max-w-full">
-                    <div className="whitespace-pre-wrap break-words">
+                    <div className="whitespace-pre-wrap wrap-break-word">
                       <Streamdown components={markdownComponents}>
                         {reasoningStep}
                       </Streamdown>
@@ -714,9 +616,6 @@ function keyifyParameters(parameters: TamboAI.ToolCallParameter[] | undefined) {
   );
 }
 
-/**
- * Internal component to render reasoning status text
- */
 function ReasoningStatusText({
   isLoading,
   reasoningDurationMS,
@@ -743,11 +642,6 @@ function ReasoningStatusText({
   );
 }
 
-/**
- * Formats the reasoning duration in a human-readable format
- * @param durationMS - The duration in milliseconds
- * @returns The formatted duration string
- */
 function formatReasoningDuration(durationMS: number) {
   const seconds = Math.floor(Math.max(0, durationMS) / 1000);
   const minutes = Math.floor(seconds / 60);
@@ -761,11 +655,6 @@ function formatReasoningDuration(durationMS: number) {
   return `Thought for ${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
-/**
- * Helper function to detect if content is JSON and format it nicely
- * @param content - The content to check and format
- * @returns Formatted content or original content if not JSON
- */
 function formatToolResult(
   content: TamboThreadMessage["content"],
   enableMarkdown = true,
@@ -797,7 +686,7 @@ function formatToolResult(
             "bg-muted/50 rounded-md p-3 text-xs overflow-x-auto overflow-y-auto max-w-full max-h-64",
           )}
         >
-          <code className="font-mono break-words whitespace-pre-wrap">
+          <code className="font-mono wrap-break-word whitespace-pre-wrap">
             {JSON.stringify(parsed, null, 2)}
           </code>
         </pre>
@@ -815,16 +704,9 @@ function formatToolResult(
   return getSafeContent(content);
 }
 
-/**
- * Props for the MessageRenderedComponentArea component.
- * Extends standard HTMLDivElement attributes.
- */
 export type MessageRenderedComponentAreaProps =
   React.HTMLAttributes<HTMLDivElement>;
 
-/**
- * Helper function to extract component type and props from rendered component
- */
 function extractComponentInfo(renderedComponent: React.ReactNode): {
   componentType: string;
   componentProps: Record<string, unknown>;
@@ -883,10 +765,6 @@ function extractComponentInfo(renderedComponent: React.ReactNode): {
   return { componentType, componentProps };
 }
 
-/**
- * Check if a component type supports drag/drop to canvas
- * Only Graph components should be draggable to the canvas
- */
 function isDraggableComponent(componentType: string): boolean {
   return [
     "Graph",
@@ -900,12 +778,6 @@ function isDraggableComponent(componentType: string): boolean {
   ].includes(componentType);
 }
 
-/**
- * Displays the `renderedComponent` associated with an assistant message.
- * Shows a button to view in canvas if a canvas space exists, otherwise renders inline.
- * Only renders if the message role is 'assistant' and `message.renderedComponent` exists.
- * @component Message.RenderedComponentArea
- */
 const MessageRenderedComponentArea = React.forwardRef<
   HTMLDivElement,
   MessageRenderedComponentAreaProps

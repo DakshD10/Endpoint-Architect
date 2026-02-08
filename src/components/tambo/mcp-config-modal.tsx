@@ -15,18 +15,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { Streamdown } from "streamdown";
 
-/**
- * Modal component for configuring client-side MCP (Model Context Protocol) servers.
- *
- * This component provides a user interface for managing MCP server connections that
- * will be used to extend the capabilities of the tambo application. The servers are
- * stored in browser localStorage and connected directly from the client-side.
- *
- * @param props - Component props
- * @param props.isOpen - Whether the modal is currently open/visible
- * @param props.onClose - Callback function called when the modal should be closed
- * @returns The modal component or null if not open
- */
+// Modal for configuring client-side MCP (Model Context Protocol) servers.
 export const McpConfigModal = ({
   isOpen,
   onClose,
@@ -53,7 +42,6 @@ export const McpConfigModal = ({
   const [savedSuccess, setSavedSuccess] = React.useState(false);
   const [showInstructions, setShowInstructions] = React.useState(false);
 
-  // Handle Escape key to close modal
   React.useEffect(() => {
     const handleEscapeKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -70,7 +58,6 @@ export const McpConfigModal = ({
     };
   }, [isOpen, onClose]);
 
-  // Save servers to localStorage when updated and emit events
   React.useEffect(() => {
     if (typeof window !== "undefined") {
       localStorage.setItem("mcp-servers", JSON.stringify(mcpServers));
@@ -99,8 +86,6 @@ export const McpConfigModal = ({
         ...(serverName.trim() ? { name: serverName.trim() } : {}),
       };
       setMcpServers((prev) => [...prev, serverConfig]);
-
-      // Reset form fields
       setServerUrl("");
       setServerName("");
       setTransportType(MCPTransport.HTTP);
@@ -111,7 +96,6 @@ export const McpConfigModal = ({
     setMcpServers((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Helper function to get server display information
   const getServerInfo = (server: McpServerInfo) => {
     if (typeof server === "string") {
       return { url: server, transport: "HTTP (default)", name: null };
@@ -303,7 +287,7 @@ function MyApp() {
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    className="w-full min-w-[200px] bg-card border border-muted rounded-lg shadow-lg z-50 py-1 animate-in fade-in-0 zoom-in-95 duration-100"
+                    className="w-full min-w-50 bg-card border border-muted rounded-lg shadow-lg z-50 py-1 animate-in fade-in-0 zoom-in-95 duration-100"
                     align="start"
                   >
                     <DropdownMenuItem
@@ -357,7 +341,7 @@ function MyApp() {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center mb-1">
-                          <div className="w-2 h-2 bg-green-500 rounded-full mr-3 flex-shrink-0"></div>
+                          <div className="w-2 h-2 bg-green-500 rounded-full mr-3 shrink-0"></div>
                           <span className="text-foreground font-medium truncate">
                             {serverInfo.url}
                           </span>
@@ -377,7 +361,7 @@ function MyApp() {
                       </div>
                       <button
                         onClick={() => removeServer(index)}
-                        className="ml-4 px-3 py-1.5 text-sm bg-destructive/20 text-destructive rounded-md hover:bg-destructive/30 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-1 transition-colors duration-150 flex-shrink-0"
+                        className="ml-4 px-3 py-1.5 text-sm bg-destructive/20 text-destructive rounded-md hover:bg-destructive/30 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-1 transition-colors duration-150 shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

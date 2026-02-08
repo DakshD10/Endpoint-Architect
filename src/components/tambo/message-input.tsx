@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { ElicitationUI } from "@/components/tambo/elicitation-ui";
 import {
@@ -49,11 +50,7 @@ import {
  
 const LazyDictationButton = React.lazy(() => import("./dictation-button"));
 
-/**
- * Wrapper component that includes Suspense boundary for the lazy-loaded DictationButton.
- * This ensures the component can be safely used without requiring consumers to add their own Suspense.
- * Also handles SSR by only rendering on the client (DictationButton uses Web Audio APIs).
- */
+
 const DictationButton = () => {
   const [isMounted, setIsMounted] = React.useState(false);
 
@@ -72,19 +69,11 @@ const DictationButton = () => {
   );
 };
 
-/**
- * Provider interface for searching resources (for "@" mentions).
- * Empty query string "" should return all available resources.
- */
 export interface ResourceProvider {
   /** Search for resources matching the query */
   search(query: string): Promise<ResourceItem[]>;
 }
 
-/**
- * Provider interface for searching and fetching prompts (for "/" commands).
- * Empty query string "" should return all available prompts.
- */
 export interface PromptProvider {
   /** Search for prompts matching the query */
   search(query: string): Promise<PromptItem[]>;
@@ -92,9 +81,6 @@ export interface PromptProvider {
   get(id: string): Promise<PromptItem>;
 }
 
-/**
- * Removes duplicate resource items based on ID.
- */
 const dedupeResourceItems = (resourceItems: ResourceItem[]) => {
   const seen = new Set<string>();
   return resourceItems.filter((item) => {
@@ -104,10 +90,6 @@ const dedupeResourceItems = (resourceItems: ResourceItem[]) => {
   });
 };
 
-/**
- * Filters resource items by query string.
- * Empty query returns all items.
- */
 const filterResourceItems = (
   resourceItems: ResourceItem[],
   query: string,
@@ -120,10 +102,6 @@ const filterResourceItems = (
   );
 };
 
-/**
- * Filters prompt items by query string.
- * Empty query returns all items.
- */
 const filterPromptItems = (
   promptItems: PromptItem[],
   query: string,
@@ -282,13 +260,6 @@ function useCombinedPromptList(
   return combined;
 }
 
-/**
- * CSS variants for the message input container
- * @typedef {Object} MessageInputVariants
- * @property {string} default - Default styling
- * @property {string} solid - Solid styling with shadow effects
- * @property {string} bordered - Bordered styling with border emphasis
- */
 const messageInputVariants = cva("w-full", {
   variants: {
     variant: {
@@ -315,22 +286,6 @@ const messageInputVariants = cva("w-full", {
   },
 });
 
-/**
- * @typedef MessageInputContextValue
- * @property {string} value - The current input value
- * @property {function} setValue - Function to update the input value
- * @property {function} submit - Function to submit the message
- * @property {function} handleSubmit - Function to handle form submission
- * @property {boolean} isPending - Whether a submission is in progress
- * @property {Error|null} error - Any error from the submission
- * @property {TamboEditor|null} editorRef - Reference to the TamboEditor instance
- * @property {string | null} submitError - Error from the submission
- * @property {function} setSubmitError - Function to set the submission error
- * @property {string | null} imageError - Error related to image uploads
- * @property {function} setImageError - Function to set the image upload error
- * @property {TamboElicitationRequest | null} elicitation - Current elicitation request (read-only)
- * @property {function} resolveElicitation - Function to resolve the elicitation promise (automatically clears state)
- */
 interface MessageInputContextValue {
   value: string;
   setValue: (value: string) => void;
@@ -350,20 +305,9 @@ interface MessageInputContextValue {
   resolveElicitation: ((response: TamboElicitationResponse) => void) | null;
 }
 
-/**
- * React Context for sharing message input data and functions among sub-components.
- * @internal
- */
 const MessageInputContext =
   React.createContext<MessageInputContextValue | null>(null);
 
-/**
- * Hook to access the message input context.
- * Throws an error if used outside of a MessageInput component.
- * @returns {MessageInputContextValue} The message input context value.
- * @throws {Error} If used outside of MessageInput.
- * @internal
- */
 const useMessageInputContext = () => {
   const context = React.useContext(MessageInputContext);
   if (!context) {
@@ -374,10 +318,6 @@ const useMessageInputContext = () => {
   return context;
 };
 
-/**
- * Props for the MessageInput component.
- * Extends standard HTMLFormElement attributes.
- */
 export interface MessageInputProps extends React.HTMLAttributes<HTMLFormElement> {
   /** Optional styling variant for the input container. */
   variant?: VariantProps<typeof messageInputVariants>["variant"];
@@ -387,19 +327,6 @@ export interface MessageInputProps extends React.HTMLAttributes<HTMLFormElement>
   children?: React.ReactNode;
 }
 
-/**
- * The root container for a message input component.
- * It establishes the context for its children and handles the form submission.
- * @component MessageInput
- * @example
- * ```tsx
- * <MessageInput variant="solid">
- *   <MessageInput.Textarea />
- *   <MessageInput.SubmitButton />
- *   <MessageInput.Error />
- * </MessageInput>
- * ```
- */
 const MessageInput = React.forwardRef<HTMLFormElement, MessageInputProps>(
   ({ children, className, variant, ...props }, ref) => {
     return (
@@ -980,7 +907,7 @@ const MessageInputPlainTextarea = ({
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       className={cn(
-        "flex-1 p-3 rounded-t-lg bg-background text-foreground resize-none text-sm min-h-[82px] max-h-[40vh] focus:outline-none placeholder:text-muted-foreground/50",
+  "flex-1 p-3 rounded-t-lg bg-background text-foreground resize-none text-sm min-h-20.5 max-h-[40vh] focus:outline-none placeholder:text-muted-foreground/50",
         className,
       )}
       disabled={isPending || isUpdatingToken}
@@ -1400,7 +1327,7 @@ const ImageContextBadge: React.FC<ImageContextBadgeProps> = ({
   onToggle,
   onRemove,
 }) => (
-  <div className="relative group flex-shrink-0">
+  <div className="relative group shrink-0">
     <button
       type="button"
       onClick={onToggle}
@@ -1427,7 +1354,7 @@ const ImageContextBadge: React.FC<ImageContextBadgeProps> = ({
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute bottom-1 left-2 right-2 text-white text-xs font-medium truncate">
               {displayName}
             </div>
@@ -1440,7 +1367,7 @@ const ImageContextBadge: React.FC<ImageContextBadgeProps> = ({
           isExpanded ? "opacity-0" : "opacity-100 delay-100",
         )}
       >
-        <ImageIcon className="w-3.5 h-3.5 flex-shrink-0" />
+  <ImageIcon className="w-3.5 h-3.5 shrink-0" />
         <span className="truncate">{displayName}</span>
       </span>
     </button>
