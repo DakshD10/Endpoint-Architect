@@ -46,7 +46,7 @@ import {
 } from "./text-editor";
 
 // Lazy load DictationButton for code splitting (framework-agnostic alternative to next/dynamic)
-// eslint-disable-next-line @typescript-eslint/promise-function-async
+ 
 const LazyDictationButton = React.lazy(() => import("./dictation-button"));
 
 /**
@@ -677,10 +677,11 @@ const MessageInputInternal = React.forwardRef<
       >
         <div
           className={cn(
-            "relative flex flex-col rounded-xl bg-background shadow-md p-2 px-3",
+            "relative flex flex-col rounded-2xl bg-elevated/85 shadow-soft border border-border/35 backdrop-blur-lg p-3",
+            "hover:bg-elevated/95 hover:shadow-soft transition-all duration-300",
             isDragging
-              ? "border border-dashed border-emerald-400"
-              : "border border-border",
+              ? "ring-2 ring-emerald-400/60 bg-emerald-50/70 dark:bg-emerald-950/25"
+              : "",
           )}
         >
           {isDragging && (
@@ -789,6 +790,7 @@ const MessageInputTextarea = ({
         | ((prev: Record<string, string>) => Record<string, string>),
     ) => {
       // No-op - we extract resource names directly from editor at submit time
+      void _resourceNames;
     },
     [],
   );
@@ -886,7 +888,7 @@ const MessageInputTextarea = ({
         onAddImage={handleAddImage}
         placeholder={placeholder}
         disabled={!isIdle || isUpdatingToken}
-        className="bg-background text-foreground"
+        className="bg-transparent text-foreground"
         onSearchResources={setResourceSearch}
         resources={resourceItems}
         onSearchPrompts={setPromptSearch}
@@ -1034,7 +1036,7 @@ const MessageInputSubmitButton = React.forwardRef<
   };
 
   const buttonClasses = cn(
-    "w-10 h-10 bg-foreground text-background rounded-lg hover:bg-foreground/90 disabled:opacity-50 flex items-center justify-center enabled:cursor-pointer",
+    "w-10 h-10 bg-linear-to-r from-primary to-purple-600 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center enabled:cursor-pointer transition-all duration-200",
     className,
   );
 

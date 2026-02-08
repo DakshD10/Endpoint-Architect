@@ -478,46 +478,30 @@ export type McpServer = string | { url: string };
  * }
  * ```
  */
+/** Hydration-safe: returns [] on server and first client render, then fills from localStorage in useEffect. */
 export function useMcpServers(): McpServer[] {
-  const [servers, setServers] = React.useState<McpServer[]>(() => {
-    if (typeof window === "undefined") return [];
-
-    const savedServersData = localStorage.getItem("mcp-servers");
-    if (!savedServersData) return [];
-
-    try {
-      const servers = JSON.parse(savedServersData);
-      // Deduplicate servers by URL to prevent multiple tool registrations
-      const uniqueUrls = new Set();
-      return servers.filter((server: McpServer) => {
-        const url = typeof server === "string" ? server : server.url;
-        if (uniqueUrls.has(url)) return false;
-        uniqueUrls.add(url);
-        return true;
-      });
-    } catch (e) {
-      console.error("Failed to parse saved MCP servers", e);
-      return [];
-    }
-  });
+  const [servers, setServers] = React.useState<McpServer[]>([]);
+  const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
-    const updateServers = () => {
-      if (typeof window === "undefined") return;
+    setMounted(true);
+  }, []);
 
+  React.useEffect(() => {
+    if (!mounted) return;
+
+    const updateServers = () => {
       const savedServersData = localStorage.getItem("mcp-servers");
       if (!savedServersData) {
         setServers([]);
         return;
       }
-
       try {
         const newServers = JSON.parse(savedServersData);
-        // Deduplicate servers by URL
-        const uniqueUrls = new Set();
+        const uniqueUrls = new Set<string>();
         const deduped = newServers.filter((server: McpServer) => {
-          const url = typeof server === "string" ? server : server.url;
-          if (uniqueUrls.has(url)) return false;
+          const url = typeof server === "string" ? server : server?.url;
+          if (!url || uniqueUrls.has(url)) return false;
           uniqueUrls.add(url);
           return true;
         });
@@ -528,15 +512,11 @@ export function useMcpServers(): McpServer[] {
       }
     };
 
-    // Listen for custom events (same tab updates)
+    updateServers();
     const handleCustomEvent = () => updateServers();
     window.addEventListener("mcp-servers-updated", handleCustomEvent);
-
-    // Listen for storage events (cross-tab updates)
     const handleStorageEvent = (e: StorageEvent) => {
-      if (e.key === "mcp-servers") {
-        updateServers();
-      }
+      if (e.key === "mcp-servers") updateServers();
     };
     window.addEventListener("storage", handleStorageEvent);
 
@@ -544,7 +524,7 @@ export function useMcpServers(): McpServer[] {
       window.removeEventListener("mcp-servers-updated", handleCustomEvent);
       window.removeEventListener("storage", handleStorageEvent);
     };
-  }, []);
+  }, [mounted]);
 
   return servers;
 }

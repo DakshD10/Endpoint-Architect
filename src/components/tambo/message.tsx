@@ -32,8 +32,11 @@ const messageVariants = cva("flex", {
       default: "",
       solid: [
         "[&>div>div:first-child]:shadow-md",
-        "[&>div>div:first-child]:bg-container/50",
-        "[&>div>div:first-child]:hover:bg-container",
+        "[&>div>div:first-child]:bg-card/70",
+        "[&>div>div:first-child]:border",
+        "[&>div>div:first-child]:border-border/60",
+        "[&>div>div:first-child]:backdrop-blur-sm",
+        "[&>div>div:first-child]:hover:bg-card/85",
         "[&>div>div:first-child]:transition-all",
         "[&>div>div:first-child]:duration-200",
       ].join(" "),
@@ -298,7 +301,15 @@ const MessageContent = React.forwardRef<HTMLDivElement, MessageContentProps>(
       <div
         ref={ref}
         className={cn(
-          "relative block rounded-3xl px-4 py-2 text-[15px] leading-relaxed transition-all duration-200 font-medium max-w-full [&_p]:py-1 [&_li]:list-item",
+          "relative block max-w-full",
+          "rounded-2xl",
+          "px-4 py-3 text-[15px] leading-relaxed",
+          "font-medium tracking-[-0.01em]",
+          "[&_p]:py-1 [&_li]:list-item [&_li]:ml-5 [&_ul]:my-2 [&_ol]:my-2",
+          "[&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:opacity-90",
+          "[&_code]:rounded-md [&_code]:bg-muted/60 [&_code]:px-1.5 [&_code]:py-0.5",
+          "[&_pre]:rounded-xl [&_pre]:bg-muted/50 [&_pre]:p-3 [&_pre]:overflow-auto",
+          "transition-colors duration-200",
           className,
         )}
         data-slot="message-content"
@@ -442,7 +453,7 @@ const ToolcallInfo = React.forwardRef<HTMLDivElement, ToolcallInfoProps>(
             aria-controls={toolDetailsId}
             onClick={() => setIsExpanded(!isExpanded)}
             className={cn(
-              "flex items-center gap-1 cursor-pointer hover:bg-gray-100 rounded-md p-1 select-none w-fit",
+              "flex items-center gap-1 cursor-pointer hover:bg-muted/50 rounded-md p-1.5 select-none w-fit transition-colors",
             )}
           >
             <ToolcallStatusIcon
@@ -877,7 +888,16 @@ function extractComponentInfo(renderedComponent: React.ReactNode): {
  * Only Graph components should be draggable to the canvas
  */
 function isDraggableComponent(componentType: string): boolean {
-  return componentType === "Graph";
+  return [
+    "Graph",
+    "ApiSpecUploader",
+    "EndpointList",
+    "ApiForm",
+    "ApiResponseViewer",
+    "DataTable",
+    "MetricCard",
+    "ActionResultCard",
+  ].includes(componentType);
 }
 
 /**
@@ -956,7 +976,7 @@ const MessageRenderedComponentArea = React.forwardRef<
             <div className="flex justify-start pl-2 gap-3">
               <button
                 onClick={addToDashboard}
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors duration-200 cursor-pointer group"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary/90 hover:text-primary transition-colors duration-200 cursor-pointer"
                 aria-label="Add component to dashboard"
               >
                 Add to dashboard
@@ -967,12 +987,16 @@ const MessageRenderedComponentArea = React.forwardRef<
               draggable={true}
               onDragStart={handleDragStart}
             >
-              {message.renderedComponent}
+              <div className="rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm shadow-sm overflow-hidden">
+                {message.renderedComponent}
+              </div>
             </div>
           </div>
         ) : (
           <div className="w-full pt-2 px-2">
-            {message.renderedComponent}
+            <div className="rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm shadow-sm overflow-hidden">
+              {message.renderedComponent}
+            </div>
           </div>
         ))}
     </div>

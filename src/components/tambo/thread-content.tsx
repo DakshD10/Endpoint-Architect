@@ -134,7 +134,7 @@ const ThreadContentMessages = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-3", className)}
       data-slot="thread-content-messages"
       {...props}
     >
@@ -168,8 +168,8 @@ const ThreadContentMessages = React.forwardRef<
                 <MessageContent
                   className={
                     message.role === "assistant"
-                      ? "text-foreground font-sans"
-                      : "text-foreground bg-container hover:bg-backdrop font-sans"
+                      ? "text-foreground bg-elevated shadow-soft-sm ring-1 ring-border/35 font-sans"
+                      : "text-foreground bg-container hover:bg-backdrop shadow-soft-sm ring-1 ring-border/30 font-sans"
                   }
                 />
                 <ToolcallInfo />

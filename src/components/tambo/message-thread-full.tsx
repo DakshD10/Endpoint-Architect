@@ -32,6 +32,7 @@ import {
 import { useMergeRefs } from "@/lib/thread-hooks";
 import type { Suggestion } from "@tambo-ai/react";
 import type { VariantProps } from "class-variance-authority";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 
 /**
@@ -56,6 +57,8 @@ export const MessageThreadFull = React.forwardRef<
 >(({ className, variant, ...props }, ref) => {
   const { containerRef, historyPosition } = useThreadContainerContext();
   const mergedRef = useMergeRefs<HTMLDivElement | null>(ref, containerRef);
+
+  const [isComposerExpanded, setIsComposerExpanded] = React.useState(false);
 
   const threadHistorySidebar = (
     <ThreadHistory position={historyPosition}>
@@ -98,7 +101,7 @@ export const MessageThreadFull = React.forwardRef<
         className={className}
         {...props}
       >
-        <ScrollableMessageContainer className="p-4">
+        <ScrollableMessageContainer className="p-3">
           <ThreadContent variant={variant}>
             <ThreadContentMessages />
           </ThreadContent>
@@ -110,13 +113,40 @@ export const MessageThreadFull = React.forwardRef<
         </MessageSuggestions>
 
         {/* Message input */}
-        <div className="px-4 pb-4">
-          <MessageInput>
-            <MessageInputTextarea placeholder="Type your message or paste images..." />
+        <div className="px-3 pb-3">
+          <MessageInput
+            className={
+              isComposerExpanded
+                ? "[&_.tiptap]:min-h-[140px] [&_.tiptap]:max-h-[52vh]"
+                : "[&_.tiptap]:min-h-[96px] [&_.tiptap]:max-h-[40vh]"
+            }
+          >
+            <MessageInputTextarea placeholder="Ask to add a form, chart, or table…" />
             <MessageInputToolbar>
               <MessageInputFileButton />
               <MessageInputMcpPromptButton />
               <MessageInputMcpResourceButton />
+              <button
+                type="button"
+                aria-pressed={isComposerExpanded}
+                onClick={() => setIsComposerExpanded((v) => !v)}
+                className={
+                  "ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground " +
+                  "hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                }
+              >
+                {isComposerExpanded ? (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                    Collapse
+                  </>
+                ) : (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    Expand
+                  </>
+                )}
+              </button>
               {/* Uncomment this to enable client-side MCP config modal button */}
               {/* <MessageInputMcpConfigButton /> */}
               <MessageInputSubmitButton />

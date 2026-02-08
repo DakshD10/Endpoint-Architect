@@ -349,6 +349,7 @@ const MessageSuggestionsList = React.forwardRef<
             <Tooltip
               key={suggestion.id}
               content={
+                // Shortcut text (modKey/altKey) differs by platform; suppressHydrationWarning avoids server/client mismatch
                 <span suppressHydrationWarning>
                   {modKey}+{altKey}+{index + 1}
                 </span>
