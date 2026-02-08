@@ -23,6 +23,15 @@ export interface UiSchemaRow {
   updated_at?: string | null;
 }
 
+function isMissingColumnError(error: unknown, columnName: string): boolean {
+  if (!error || typeof error !== "object") return false;
+  const message = (error as { message?: unknown }).message;
+  return (
+    typeof message === "string" &&
+    message.includes(`Could not find the '${columnName}' column`)
+  );
+}
+
 /**
  * Fetch all api specs (id, name, created_at). Spec body not included for list view.
  */
@@ -179,6 +188,81 @@ export async function insertOrUpdateUiSchema(params: {
     )
     .select()
     .single();
+
+  if (error && isMissingColumnError(error, "updated_at")) {
+    // Backward-compatible fallback for databases where ui_schemas has no updated_at.
+    // Retry without updated_at.
+    const { data: retryData, error: retryError } = await supabase
+      .from("ui_schemas")
+      .upsert(
+        {
+          spec_id: params.spec_id,
+          context_key: params.context_key,
+          schema: params.schema,
+        },
+        { onConflict: "spec_id,context_key" },
+      )
+      .select()
+      .single();
+    if (retryError && isMissingColumnError(retryError, "context_key")) {
+      // Fall through to the context_key-missing fallback below.
+    } else if (retryError) {
+      throw new Error(retryError.message);
+    } else {
+      return retryData as UiSchemaRow;
+    }
+  }
+
+  if (error && isMissingColumnError(error, "context_key")) {
+    // Backward-compatible fallback for databases where ui_schemas has no context_key.
+    // Save a single schema per spec_id.
+    const { data: updated, error: updateError } = await supabase
+      .from("ui_schemas")
+      .update(
+        isMissingColumnError(error, "updated_at")
+          ? { schema: params.schema }
+          : { schema: params.schema, updated_at: now },
+      )
+      .eq("spec_id", params.spec_id)
+      .select();
+    if (updateError && isMissingColumnError(updateError, "updated_at")) {
+      const { data: updatedNoTs, error: updateNoTsError } = await supabase
+        .from("ui_schemas")
+        .update({ schema: params.schema })
+        .eq("spec_id", params.spec_id)
+        .select();
+      if (updateNoTsError) throw new Error(updateNoTsError.message);
+      const firstNoTs = (updatedNoTs ?? [])[0];
+      if (firstNoTs) return firstNoTs as UiSchemaRow;
+    } else if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    const first = (updated ?? [])[0];
+    if (first) return first as UiSchemaRow;
+
+    const { data: inserted, error: insertError } = await supabase
+      .from("ui_schemas")
+      .insert(
+        isMissingColumnError(error, "updated_at")
+          ? { spec_id: params.spec_id, schema: params.schema }
+          : { spec_id: params.spec_id, schema: params.schema, updated_at: now },
+      )
+      .select()
+      .single();
+    if (insertError && isMissingColumnError(insertError, "updated_at")) {
+      const { data: insertedNoTs, error: insertNoTsError } = await supabase
+        .from("ui_schemas")
+        .insert({ spec_id: params.spec_id, schema: params.schema })
+        .select()
+        .single();
+      if (insertNoTsError) throw new Error(insertNoTsError.message);
+      return insertedNoTs as UiSchemaRow;
+    }
+    if (insertError) throw new Error(insertError.message);
+    return inserted as UiSchemaRow;
+  }
+
   if (error) throw new Error(error.message);
   return data as UiSchemaRow;
 }
@@ -193,6 +277,46 @@ export async function getUiSchemaBySpecAndContext(params: {
     .eq("spec_id", params.spec_id)
     .eq("context_key", params.context_key)
     .single();
+
+  if (error && isMissingColumnError(error, "updated_at")) {
+    // Backward-compatible fallback for databases where ui_schemas has no updated_at.
+    // Retry without relying on updated_at ordering.
+    const { data: rows, error: fallbackError } = await supabase
+      .from("ui_schemas")
+      .select("*")
+      .eq("spec_id", params.spec_id)
+      .eq("context_key", params.context_key)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (fallbackError) throw new Error(fallbackError.message);
+    return (rows ?? [])[0] ? ((rows ?? [])[0] as UiSchemaRow) : null;
+  }
+
+  if (error && isMissingColumnError(error, "context_key")) {
+    // Backward-compatible fallback for databases where ui_schemas has no context_key.
+    // Load the most recent schema for the spec.
+    const { data: rows, error: fallbackError } = await supabase
+      .from("ui_schemas")
+      .select("*")
+      .eq("spec_id", params.spec_id)
+      .order(
+        isMissingColumnError(error, "updated_at") ? "created_at" : "updated_at",
+        { ascending: false },
+      )
+      .limit(1);
+    if (fallbackError && isMissingColumnError(fallbackError, "updated_at")) {
+      const { data: rowsNoTs, error: rowsNoTsError } = await supabase
+        .from("ui_schemas")
+        .select("*")
+        .eq("spec_id", params.spec_id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (rowsNoTsError) throw new Error(rowsNoTsError.message);
+      return (rowsNoTs ?? [])[0] ? ((rowsNoTs ?? [])[0] as UiSchemaRow) : null;
+    }
+    if (fallbackError) throw new Error(fallbackError.message);
+    return (rows ?? [])[0] ? ((rows ?? [])[0] as UiSchemaRow) : null;
+  }
 
   if (error) {
     if (error.code === "PGRST116") return null;

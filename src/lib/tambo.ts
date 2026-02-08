@@ -22,6 +22,10 @@ import { executeApiRequest, executeApiRequestSchema } from "@/lib/tools/execute-
 import { getOpenApiSpec } from "@/lib/tools/get-openapi-spec";
 import { getLastApiResponse } from "@/lib/tools/get-last-api-response";
 import {
+  getSpecInsights,
+  getSpecInsightsSchema,
+} from "@/lib/tools/get-spec-insights";
+import {
   getSalesData,
   getProducts,
   getUserData,
@@ -98,6 +102,13 @@ export const tools: TamboTool[] = toStableTools([
       "Get key business performance indicators. Can filter by category (Financial, Growth, Quality, Retention, Marketing)",
     tool: getKPIs,
     toolSchema: z.function().args(z.object({ category: z.string().optional() }).default({})),
+  },
+  {
+    name: "getSpecInsights",
+    description:
+      "Get analytics/insights for a previously saved OpenAPI spec by spec_id. Returns metrics (total endpoints, schema count), an HTTP method breakdown, and an endpoint preview list. Usage may be missing; if so, show 'No usage data yet' and do not crash. After calling this tool, render insights visually using MetricCard for metrics, Graph for method breakdown, and optionally DataTable for endpoint preview. Add the rendered components to the Canvas like an analytics panel.",
+    tool: getSpecInsights,
+    toolSchema: z.function().args(getSpecInsightsSchema),
   },
 ]);
 

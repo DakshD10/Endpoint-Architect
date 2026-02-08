@@ -22,8 +22,12 @@ export const endpointListSchema = z.object({
   selectedKey: z.string().optional(),
 });
 
+type EndpointListEndpoint = z.infer<
+  typeof endpointListSchema
+>["spec"]["endpoints"][number];
+
 export type EndpointListProps = z.infer<typeof endpointListSchema> & {
-  onSelectEndpoint?: (endpoint: string) => void;
+  onSelectEndpoint?: (endpoint: EndpointListEndpoint) => void;
 };
 
 export function EndpointList({
@@ -49,7 +53,7 @@ export function EndpointList({
         </div>
       )}
       <div className="space-y-2">
-        {spec.endpoints.map((endpoint, i) => {
+        {spec.endpoints.map((endpoint) => {
           const key = `${endpoint.method}-${endpoint.path}`;
           const isSelected = selectedKey === key;
           

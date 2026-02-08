@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { parseOpenAPISpec } from "@/lib/openapi-parser";
 import { setOpenApiSpec } from "@/lib/openapi-spec-store";
 import { EndpointList } from "./endpoint-list";
@@ -53,7 +54,19 @@ export default function SpecViewer({
   }, [rawSpec, parsed]);
 
   return (
-    <div className="flex flex-1 min-h-0 gap-4">
+    <div>
+      {specId != null && (
+        <div className="mb-4 flex items-center justify-end">
+          <Link
+            href={`/chat?mode=build&spec_id=${specId}`}
+            className="inline-flex items-center rounded-md border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted/50 transition-colors"
+          >
+            View Spec Insights
+          </Link>
+        </div>
+      )}
+
+      <div className="flex flex-1 min-h-0 gap-4">
       <aside className="w-full md:w-[min(380px,36%)] md:min-w-[300px] md:max-w-[400px] flex-col shrink-0 min-h-0 overflow-hidden rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm shadow-sm">
         <div className="p-4 overflow-auto">
           <EndpointList
@@ -73,6 +86,7 @@ export default function SpecViewer({
           </div>
         </div>
       </main>
+      </div>
     </div>
   );
 }
